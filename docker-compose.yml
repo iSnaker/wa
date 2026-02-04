@@ -1,0 +1,46 @@
+services:
+  server:
+    container_name: server
+    image: snapix/server:latest
+    expose:
+      - 80
+    ports:
+      - 8888:80
+    volumes:
+      - data:/var/www/html/
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.0
+    ports:
+      - 3306:3306
+    volumes:
+      - mysql:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_ROOT_DATABASE=wa
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    depends_on:
+      - mysql
+    ports:
+      - 8080:80
+    environment:
+      - PMA_HOST=mysql
+      - PMA_USER=root
+      - PMA_PASSWORD=root
+      - UPLOAD_LIMIT=300M
+      - MAX_EXECUTION_TIME=600
+      - MEMORY_LIMIT=512M
+
+volumes:
+  data:
+  mysql:
